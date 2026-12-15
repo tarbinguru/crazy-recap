@@ -8,6 +8,7 @@ import edge_tts
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from gtts import gTTS
 
 app = FastAPI(title="Crazy Recap Studio API - Developed by Tarbin")
 
@@ -55,6 +56,20 @@ def atempo_filter(factor: float) -> str:
     return f"atempo={c:.4f}"
 
 
+async def synth_burmese_mp3(text: str, voice: str, rate: str, dest_mp3: Path) -> None:
+    try:
+        comm = edge_tts.Communicate(text=text, voice=voice, rate=rate)
+        await comm.save(str(dest_mp3))
+        if dest_mp3.exists() and dest_mp3.stat().st_size > 0:
+            return
+    except Exception:
+        pass
+
+    gTTS(text=text, lang="my").save(str(dest_mp3))
+    if not dest_mp3.exists() or dest_mp3.stat().st_size == 0:
+        raise RuntimeError("TTS synthesis failed for both edge-tts and gTTS")
+
+
 @app.get("/")
 def root():
     return {"app": "Crazy Recap Studio", "developer": "Tarbin", "status": "ok"}
@@ -81,8 +96,7 @@ async def dub_sync(
     out_vid = OUT_DIR / f"{jid}_out.mp4"
 
     try:
-        comm = edge_tts.Communicate(text=text, voice=voice, rate=rate)
-        await comm.save(str(raw_mp3))
+        await synth_burmese_mp3(text=text, voice=voice, rate=rate, dest_mp3=raw_mp3)
 
         if video_file and video_file.filename:
             src_vid.write_bytes(await video_file.read())
