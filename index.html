@@ -12,13 +12,14 @@
       --ink: #0f172a;
       --muted: #475569;
       --border: #cbd5e1;
-      --primary: #2563eb;
+      --primary: #0284c7;
       --teal: #0d9488;
       --amber: #d97706;
       --ok: #15803d;
       --err: #b91c1c;
-      --tpl-main: #2563eb;
-      --tpl-sub: #0ea5e9;
+      --tpl-main: #0284c7;
+      --tpl-sub: #0d9488;
+      --ring-pct: 0;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -46,7 +47,7 @@
 
     .brand { display: flex; align-items: center; gap: 10px; }
     .logo-pill {
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary), var(--teal));
       color: #fff;
       font-weight: 800;
       font-size: 12px;
@@ -175,7 +176,6 @@
     textarea { min-height: 100px; resize: vertical; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
     .chip-group { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
     .chip {
@@ -248,17 +248,129 @@
       margin-top: 6px;
     }
 
-    .progress-wrap {
-      margin-top: 12px;
-      padding: 11px;
+    /* LIGHT THEME RING + STEP PIPELINE PROCESSING UI */
+    .proc-card {
+      margin-top: 14px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 16px;
+      padding: 16px;
+      display: none;
     }
-    .progress-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 6px; }
-    .bar { width: 100%; height: 9px; background: #dbeafe; border-radius: 999px; overflow: hidden; }
-    .bar-fill { width: 0%; height: 100%; background: var(--primary); transition: width 0.25s ease; }
+    .proc-card.show { display: block; }
 
+    .ring-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .ring-circle {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary) calc(var(--ring-pct) * 3.6deg), #dbeafe 0deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.15);
+    }
+
+    .ring-inner {
+      width: 98px;
+      height: 98px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .proc-mode-title {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .proc-sub-tags {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .proc-bar {
+      width: 100%;
+      height: 7px;
+      background: #dbeafe;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 12px;
+    }
+    .proc-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--teal));
+      transition: width 0.25s ease;
+    }
+
+    .step-list { display: flex; flex-direction: column; gap: 7px; }
+
+    .step-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .step-row.active {
+      border-color: var(--primary);
+      background: #f0f9ff;
+      color: var(--ink);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.14);
+    }
+    .step-row.done {
+      border-color: #86efac;
+      background: #f0fdf4;
+      color: var(--ink);
+    }
+
+    .step-left { display: flex; align-items: center; gap: 8px; }
+    .step-time { font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 800; }
+
+    .proc-summary {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .proc-banner {
+      margin-top: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .ok { color: var(--ok); font-size: 12px; font-weight: 700; margin-top: 8px; }
     .err { color: var(--err); font-size: 12px; font-weight: 700; margin-top: 8px; }
 
@@ -394,17 +506,44 @@
           <button class="btn btn-light" onclick="showPage('pHub')">⬅️ ပြန်သွားမယ်</button>
         </div>
 
-        <div class="progress-wrap">
-          <div class="progress-top">
-            <span id="rdStatus">အဆင်သင့် ဖြစ်ပါပြီ</span>
-            <span id="rdClock">00:00</span>
+        <!-- RING + 4-STEP PROCESSING PIPELINE -->
+        <div id="procCard" class="proc-card">
+          <div class="ring-wrap">
+            <div class="ring-circle" id="ringCircle">
+              <div class="ring-inner" id="ringPct">0%</div>
+            </div>
+            <div class="proc-mode-title" id="procModeTitle">⚡ Turbo — Video ပေါင်းနေပါတယ် ...</div>
+            <div class="proc-sub-tags">Mirror · Blur · စာတန်းထိုး · Logo · Auto Color</div>
           </div>
-          <div class="bar"><div id="rdBar" class="bar-fill"></div></div>
+
+          <div class="proc-bar"><div id="procBarFill" class="proc-bar-fill"></div></div>
+
+          <div class="step-list">
+            <div id="stepRow1" class="step-row">
+              <div class="step-left"><span>📝</span><span>စာသားထုတ်</span></div>
+              <span id="stepTime1" class="step-time">0:00</span>
+            </div>
+            <div id="stepRow2" class="step-row">
+              <div class="step-left"><span>✨</span><span>ဘာသာပြန်</span></div>
+              <span id="stepTime2" class="step-time">0:00</span>
+            </div>
+            <div id="stepRow3" class="step-row">
+              <div class="step-left"><span>🎙️</span><span>အသံထုတ်</span></div>
+              <span id="stepTime3" class="step-time">0:00</span>
+            </div>
+            <div id="stepRow4" class="step-row">
+              <div class="step-left"><span>🎬</span><span>Video ပေါင်း</span></div>
+              <span id="stepTime4" class="step-time">0:00</span>
+            </div>
+          </div>
+
+          <div id="procSummary" class="proc-summary">⏱ ကြာချိန် 0:00 · ကျန်ချိန် ~0:00</div>
+          <div id="procBanner" class="proc-banner">🎬 မင်းရဲ့ Video က Viral ဖြစ်ဖို့ အသင့်ပြင်နေပါပြီ...</div>
           <div id="rdMsg"></div>
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="rdOutputCard">
         <div class="card-hd">ထွက်လာသော Burmese Recap / Dubbing Script</div>
         <textarea id="rdScriptOut"></textarea>
         <div class="btn-row">
@@ -550,7 +689,7 @@
       </div>
     </section>
 
-    <!-- PERSONAL VIDEO (TEXT TO VOICE / SCRIPT TO VIDEO) -->
+    <!-- PERSONAL VIDEO -->
     <section id="pPersonal" class="page">
       <div class="card">
         <div class="card-hd">🎙️ ကိုယ်ပိုင် ဗီဒီယို (စာထည့် / ကိုယ်ပိုင် Script → အသံ & ဗီဒီယို)</div>
@@ -637,7 +776,7 @@
         <input type="password" id="cfgGroqKey" placeholder="gsk_..." />
 
         <label>Groq LLM Model</label>
-        <input type="text" id="cfgModel" value="llama-3.3-70b-versatile" />
+        <input type="text" id="cfgModel" value="openai/gpt-oss-120b" />
 
         <label>Groq Whisper Model</label>
         <input type="text" id="cfgWhisper" value="whisper-large-v3-turbo" />
@@ -657,11 +796,20 @@
   <footer>Crazy Recap Studio — Developed by Tarbin</footer>
 
   <script>
-    const PALETTE = ["#2563eb", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#14b8a6"];
+    const PALETTE = ["#0284c7", "#0d9488", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#2563eb"];
     let selectedNewsCat = "မြန်မာ";
     let newsSegments = [];
-    let clockTimer = null;
-    let clockSec = 0;
+
+    let totalSec = 0;
+    let stepSecs = [0, 0, 0, 0];
+    let activeStepIdx = 0;
+    let stepDone = [false, false, false, false];
+    let tickTimer = null;
+
+    function fmtMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
 
     function openDrawer(show) {
       document.getElementById("drawer").classList.toggle("open", show);
@@ -691,9 +839,7 @@
         srt: "SRT Studio (Link မှ စာတန်းဖိုင်)"
       };
       document.getElementById("studioModeTitle").textContent = titles[mode] || "Recap Studio";
-      if (mode === "movie_recap") {
-        document.getElementById("rdDur").value = 900;
-      }
+      if (mode === "movie_recap") document.getElementById("rdDur").value = 900;
       showPage("pRecapDub");
     }
 
@@ -712,29 +858,81 @@
       v.src = u;
     }
 
-    function startClock() {
-      stopClock();
-      clockSec = 0;
-      paintClock();
-      clockTimer = setInterval(() => {
-        clockSec++;
-        paintClock();
+    function setRingPercent(pct, label) {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      document.getElementById("ringCircle").style.setProperty("--ring-pct", clamped);
+      document.getElementById("ringPct").textContent = `${clamped}%`;
+      document.getElementById("procBarFill").style.width = `${clamped}%`;
+      if (label) document.getElementById("procModeTitle").textContent = label;
+    }
+
+    function updateStepUI() {
+      const baseLabels = ["📝 စာသားထုတ်", "✨ ဘာသာပြန်", "🎙️ အသံထုတ်", "🎬 Video ပေါင်း"];
+      for (let i = 0; i < 4; i++) {
+        const row = document.getElementById(`stepRow${i + 1}`);
+        const tm = document.getElementById(`stepTime${i + 1}`);
+        row.classList.remove("active", "done");
+        if (stepDone[i]) {
+          row.classList.add("done");
+          tm.textContent = `✓ ${fmtMMSS(stepSecs[i])}`;
+        } else if (i === activeStepIdx && tickTimer) {
+          row.classList.add("active");
+          tm.textContent = fmtMMSS(stepSecs[i]);
+        } else {
+          tm.textContent = fmtMMSS(stepSecs[i]);
+        }
+        row.querySelector(".step-left").innerHTML = `<span>${baseLabels[i].split(" ")[0]}</span><span>${baseLabels[i].split(" ").slice(1).join(" ")}</span>`;
+      }
+
+      const doneCount = stepDone.filter(Boolean).length;
+      const estTotal = doneCount > 0 ? Math.max(totalSec + 5, Math.round((totalSec / doneCount) * 4)) : 60;
+      const rem = Math.max(0, estTotal - totalSec);
+      document.getElementById("procSummary").textContent = `⏱ ကြာချိန် ${fmtMMSS(totalSec)} · ကျန်ချိန် ~${fmtMMSS(rem)}`;
+    }
+
+    function startPipelineUI() {
+      stopPipelineUI();
+      totalSec = 0;
+      stepSecs = [0, 0, 0, 0];
+      activeStepIdx = 0;
+      stepDone = [false, false, false, false];
+      document.getElementById("procCard").classList.add("show");
+      document.getElementById("rdMsg").textContent = "";
+      setRingPercent(5, "⚡ Turbo — Processing စတင်နေပါတယ် ...");
+      updateStepUI();
+
+      tickTimer = setInterval(() => {
+        totalSec++;
+        stepSecs[activeStepIdx]++;
+        updateStepUI();
       }, 1000);
     }
 
-    function stopClock() {
-      if (clockTimer) clearInterval(clockTimer);
+    function enterPipelineStep(idx, pct, titleText, bannerText) {
+      for (let k = 0; k < idx; k++) stepDone[k] = true;
+      activeStepIdx = idx;
+      setRingPercent(pct, titleText);
+      if (bannerText) document.getElementById("procBanner").textContent = bannerText;
+      updateStepUI();
     }
 
-    function paintClock() {
-      const m = String(Math.floor(clockSec / 60)).padStart(2, "0");
-      const s = String(clockSec % 60).padStart(2, "0");
-      document.getElementById("rdClock").textContent = `${m}:${s}`;
+    function finishPipelineUI(bannerText) {
+      stepDone = [true, true, true, true];
+      if (tickTimer) {
+        clearInterval(tickTimer);
+        tickTimer = null;
+      }
+      setRingPercent(100, "✅ ပြီးစီးပါပြီ — Video / Script အဆင်သင့် ဖြစ်ပါပြီ");
+      document.getElementById("procBanner").textContent = bannerText || "🎬 မင်းရဲ့ Video က Viral ဖြစ်ဖို့ အသင့်ဖြစ်သွားပါပြီ!";
+      updateStepUI();
     }
 
-    function setRdProgress(pct, label) {
-      document.getElementById("rdBar").style.width = `${pct}%`;
-      document.getElementById("rdStatus").textContent = label;
+    function stopPipelineUI() {
+      if (tickTimer) {
+        clearInterval(tickTimer);
+        tickTimer = null;
+      }
+      updateStepUI();
     }
 
     function setRdMsg(msg, isErr = false) {
@@ -745,7 +943,7 @@
 
     function saveCfg() {
       localStorage.setItem("crs_key", document.getElementById("cfgGroqKey").value.trim());
-      localStorage.setItem("crs_model", document.getElementById("cfgModel").value.trim() || "llama-3.3-70b-versatile");
+      localStorage.setItem("crs_model", document.getElementById("cfgModel").value.trim() || "openai/gpt-oss-120b");
       localStorage.setItem("crs_whisper", document.getElementById("cfgWhisper").value.trim() || "whisper-large-v3-turbo");
       localStorage.setItem("crs_be", document.getElementById("cfgBackend").value.trim().replace(/\/+$/, ""));
       const el = document.getElementById("cfgMsg");
@@ -755,14 +953,14 @@
 
     function loadCfg() {
       document.getElementById("cfgGroqKey").value = localStorage.getItem("crs_key") || "";
-      document.getElementById("cfgModel").value = localStorage.getItem("crs_model") || "llama-3.3-70b-versatile";
+      document.getElementById("cfgModel").value = localStorage.getItem("crs_model") || "openai/gpt-oss-120b";
       document.getElementById("cfgWhisper").value = localStorage.getItem("crs_whisper") || "whisper-large-v3-turbo";
       document.getElementById("cfgBackend").value = localStorage.getItem("crs_be") || "";
     }
 
     async function callGroqChat(systemPrompt, userPrompt) {
       const key = localStorage.getItem("crs_key");
-      const model = localStorage.getItem("crs_model") || "llama-3.3-70b-versatile";
+      const model = localStorage.getItem("crs_model") || "openai/gpt-oss-120b";
       if (!key) throw new Error("Settings ထဲမှာ Groq API Key အရင်ထည့်ပါ။");
 
       const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -774,6 +972,7 @@
         body: JSON.stringify({
           model,
           temperature: 0.65,
+          max_tokens: 2048,
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: userPrompt }
@@ -782,7 +981,10 @@
       });
       if (!res.ok) throw new Error(`Groq Error (${res.status}): ${await res.text()}`);
       const d = await res.json();
-      return (d.choices?.[0]?.message?.content || "").trim();
+      const msg = d.choices?.[0]?.message || {};
+      const out = (msg.content || msg.reasoning || "").trim();
+      if (!out) throw new Error("Groq မှ စာသားဗလာ ပြန်လာပါသည်။");
+      return out;
     }
 
     async function callGroqWhisper(fileObj) {
@@ -820,8 +1022,7 @@
     }
 
     async function runRecapStudio() {
-      setRdMsg("");
-      startClock();
+      startPipelineUI();
       try {
         const mode = document.getElementById("rdMode").value;
         const title = document.getElementById("rdTitle").value.trim();
@@ -831,51 +1032,59 @@
         let notes = document.getElementById("rdNotes").value.trim();
         let srt = document.getElementById("rdSrtIn").value.trim();
 
+        enterPipelineStep(0, 18, "📝 စာသားထုတ်နေပါတယ် ...", "ဗီဒီယို / စာသား အချက်အလက်များ စစ်ဆေးနေပါသည်...");
         if (!notes && file) {
-          setRdProgress(20, "ဗီဒီယိုမှ စာသားထုတ်နေသည်...");
           notes = await callGroqWhisper(file);
           document.getElementById("rdNotes").value = notes;
         }
-
         const baseInput = notes || srt || title || link || "ဇာတ်လမ်းဖြစ်ရပ်များကို ဆက်တိုက်တင်ဆက်ပါမည်။";
-        const targetWords = Math.max(50, Math.round(dur * 2.0));
+        stepDone[0] = true;
 
-        setRdProgress(50, "မူရင်းဇာတ်လမ်းမပျက်ဘဲ Script ပြုစုနေသည်...");
+        const targetWords = Math.min(900, Math.max(60, Math.round(dur * 2.0)));
+        enterPipelineStep(1, 48, "✨ ဘာသာပြန် & Script ထုတ်နေပါတယ် ...", "မူရင်းဇာတ်လမ်းမပျက်ဘဲ မြန်မာ Recap Script ရေးနေပါသည်...");
         const script = await callGroqChat(
-          "You are a Burmese narration writer. Preserve original plot continuity without skipping events, matching video duration naturally in spoken Burmese. No markdown asterisks or emojis.",
+          "You are a Burmese narration writer. Preserve original plot continuity without skipping events, matching video duration naturally in spoken Burmese. Output Burmese text directly with no markdown asterisks or emojis.",
           `Mode: ${mode}\nTitle: ${title}\nTarget duration: ${dur} seconds (~${targetWords} words)\nSource:\n${baseInput}`
         );
+        stepDone[1] = true;
 
-        document.getElementById("rdScriptOut").value = script;
-        if (!srt) srt = makeSrt(script, dur);
-        document.getElementById("rdSrtOut").value = srt;
+        const scriptBox = document.getElementById("rdScriptOut");
+        scriptBox.value = script;
+        const finalSrt = srt || makeSrt(script, dur);
+        document.getElementById("rdSrtOut").value = finalSrt;
 
         const backend = localStorage.getItem("crs_be");
         if (backend) {
-          setRdProgress(80, "Backend ဖြင့် အသံ / SRT / ဗီဒီယို ပေါင်းစပ်နေသည်...");
+          enterPipelineStep(2, 74, "🎙️ အသံထုတ်နေပါတယ် ...", "Edge-TTS မြန်မာအသံ ဖန်တီးနေပါသည်...");
           const fd = new FormData();
           fd.append("mode", mode);
           fd.append("text", script);
-          fd.append("srt_text", srt);
+          fd.append("srt_text", finalSrt);
           fd.append("voice", document.getElementById("rdVoice").value);
           if (link) fd.append("video_url", link);
           if (file) fd.append("video_file", file);
 
+          enterPipelineStep(3, 88, "🎬 Video ပေါင်းနေပါတယ် ...", "ဗီဒီယို၊ အသံ နဲ့ စာတန်းများ ပေါင်းစပ်နေပါသည်...");
           const res = await fetch(`${backend}/dub-sync`, { method: "POST", body: fd });
           if (res.ok) {
             const out = await res.json();
             if (out.audio_url) document.getElementById("rdAudio").src = out.audio_url;
             if (out.video_url) document.getElementById("rdVideo").src = out.video_url;
           }
+          stepDone[2] = true;
+          stepDone[3] = true;
+        } else {
+          stepDone[2] = true;
+          stepDone[3] = true;
         }
 
-        setRdProgress(100, "ပြီးစီးပါပြီ!");
-        setRdMsg("Script နှင့် SRT အဆင်သင့် ဖြစ်ပါပြီ။");
+        finishPipelineUI("🎬 Script နဲ့ SRT အဆင်သင့် ထွက်လာပါပြီ — အောက်တွင် ကြည့်နိုင်ပါသည်");
+        setRdMsg("Script နှင့် SRT အောက်ဘက် အကွက်တွင် ထွက်လာပါပြီ။");
+        scriptBox.scrollIntoView({ behavior: "smooth", block: "center" });
       } catch (e) {
-        setRdProgress(0, "Error");
+        stopPipelineUI();
+        setRingPercent(0, "⚠️ Error ဖြစ်ပွားခဲ့သည်");
         setRdMsg(e.message, true);
-      } finally {
-        stopClock();
       }
     }
 
@@ -961,10 +1170,7 @@
     }
 
     function openFootagePicker() {
-      if (!newsSegments.length) {
-        alert("အရင် Script ရေးမယ် နှိပ်ပြီး အပိုင်းများ ထုတ်ပါ။");
-        return;
-      }
+      if (!newsSegments.length) return;
       initColorSwatches();
       document.getElementById("footageCard").style.display = "block";
       renderFootageItems();
@@ -993,17 +1199,14 @@
     }
 
     function setTplColor(kind, hex) {
-      if (kind === "main") {
-        document.documentElement.style.setProperty("--tpl-main", hex);
-      } else {
-        document.documentElement.style.setProperty("--tpl-sub", hex);
-      }
+      if (kind === "main") document.documentElement.style.setProperty("--tpl-main", hex);
+      else document.documentElement.style.setProperty("--tpl-sub", hex);
       renderNewsSegments();
     }
 
     function resetTemplateColors() {
-      document.documentElement.style.setProperty("--tpl-main", "#2563eb");
-      document.documentElement.style.setProperty("--tpl-sub", "#0ea5e9");
+      document.documentElement.style.setProperty("--tpl-main", "#0284c7");
+      document.documentElement.style.setProperty("--tpl-sub", "#0d9488");
       renderNewsSegments();
     }
 
@@ -1022,14 +1225,9 @@
       const msgEl = document.getElementById("newsMsg");
       const backend = localStorage.getItem("crs_be");
       const fullText = newsSegments.map(s => s.text).join("\n\n");
-      if (!fullText) {
+      if (!fullText || !backend) {
         msgEl.className = "err";
-        msgEl.textContent = "အရင် Script ထုတ်ပါ။";
-        return;
-      }
-      if (!backend) {
-        msgEl.className = "err";
-        msgEl.textContent = "Settings ထဲမှာ Backend URL အရင်ထည့်ပါ။";
+        msgEl.textContent = "Script နှင့် Settings ထဲက Backend URL ထည့်ပါ။";
         return;
       }
       msgEl.className = "ok";
