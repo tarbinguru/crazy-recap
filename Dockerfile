@@ -2,6 +2,7 @@ FROM python:3.11-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
+    fonts-noto-core \
     fonts-dejavu-core \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
