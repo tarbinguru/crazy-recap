@@ -8,7 +8,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-app = FastAPI(title="Crazy Recap API - Developed by Tarbin")
+app = FastAPI(title="Crazy Recap Studio API - Developed by Tarbin")
 
 app.add_middleware(
     CORSMiddleware,
@@ -18,121 +18,118 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-OUT_DIR = Path("/tmp/crazy_recap_files")
+OUT_DIR = Path("/tmp/crazy_recap_studio_out")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/files", StaticFiles(directory=str(OUT_DIR)), name="files")
 
 
-def fetch_from_url(url: str, target_mp4: Path) -> None:
-    cmd = [
-        "yt-dlp",
-        "--no-playlist",
-        "-f",
-        "mp4/best[ext=mp4]/best",
-        "-o",
-        str(target_mp4),
-        url,
-    ]
-    res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
-    if res.returncode != 0 or not target_mp4.exists():
-        raise RuntimeError(f"URL download failed: {res.stderr[-300:]}")
+def probe_sec(p: Path) -> float:
+    r = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(p)],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    try:
+        v = float(r.stdout.strip())
+        return v if v > 0 else 10.0
+    except Exception:
+        return 10.0
 
 
-def build_vf_filter(mirror: bool, blur_bottom: bool, watermark: bool, wm_text: str) -> str:
-    filters = []
-    if mirror:
-        filters.append("hflip")
-    if blur_bottom:
-        filters.append("boxblur=10:2:enable='gte(y,ih*0.82)'")
-    if watermark and wm_text.strip():
-        safe_txt = wm_text.replace(":", "\\:").replace("'", "")
-        filters.append(
-            f"drawtext=text='{safe_txt}':fontcolor=white@0.85:fontsize=20:x=w-tw-20:y=20"
-        )
-    return ",".join(filters) if filters else "null"
+def fetch_media(url: str, dest: Path, audio_only: bool = False) -> None:
+    fmt = "bestaudio/best" if audio_only else "mp4/best[ext=mp4]/best"
+    r = subprocess.run(
+        ["yt-dlp", "--no-playlist", "-f", fmt, "-o", str(dest), url],
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    if r.returncode != 0 or not dest.exists():
+        raise RuntimeError(f"yt-dlp failed: {r.stderr[-300:]}")
 
 
 @app.get("/")
 def root():
-    return {"app": "Crazy Recap", "developer": "Tarbin", "status": "running"}
+    return {"app": "Crazy Recap Studio", "developer": "Tarbin", "status": "ok"}
 
 
-@app.post("/process")
-async def process_endpoint(
+@app.post("/dub-sync")
+async def dub_sync(
     request: Request,
+    mode: str = Form("recap"),
     text: str = Form(...),
+    srt_text: str = Form(""),
     voice: str = Form("my-MM-ThihaNeural"),
     rate: str = Form("+0%"),
-    mirror: str = Form("false"),
-    blur_bottom: str = Form("false"),
-    watermark: str = Form("true"),
-    watermark_text: str = Form("Crazy Recap • Developed by Tarbin"),
     video_url: Optional[str] = Form(None),
     video_file: Optional[UploadFile] = File(None),
 ):
-    job_id = str(uuid.uuid4())[:8]
-    mp3_file = OUT_DIR / f"{job_id}_voice.mp3"
-    mp4_out = OUT_DIR / f"{job_id}_merged.mp4"
+    jid = str(uuid.uuid4())[:8]
+    mp3_path = OUT_DIR / f"{jid}_voice.mp3"
+    src_vid = OUT_DIR / f"{jid}_in.mp4"
+    srt_path = OUT_DIR / f"{jid}_sub.srt"
+    out_vid = OUT_DIR / f"{jid}_out.mp4"
 
     try:
-        tts = edge_tts.Communicate(text=text, voice=voice, rate=rate)
-        await tts.save(str(mp3_file))
+        comm = edge_tts.Communicate(text=text, voice=voice, rate=rate)
+        await comm.save(str(mp3_path))
 
         base = str(request.base_url).rstrip("/")
-        audio_url = f"{base}/files/{mp3_file.name}"
+        audio_url = f"{base}/files/{mp3_path.name}"
 
-        input_mp4: Optional[Path] = None
         if video_file and video_file.filename:
-            input_mp4 = OUT_DIR / f"{job_id}_in.mp4"
-            input_mp4.write_bytes(await video_file.read())
+            src_vid.write_bytes(await video_file.read())
         elif video_url and video_url.strip():
-            input_mp4 = OUT_DIR / f"{job_id}_in.mp4"
-            fetch_from_url(video_url.strip(), input_mp4)
-
-        video_url_out: Optional[str] = None
-        if input_mp4 and input_mp4.exists():
-            vf = build_vf_filter(
-                mirror=(mirror.lower() == "true"),
-                blur_bottom=(blur_bottom.lower() == "true"),
-                watermark=(watermark.lower() == "true"),
-                wm_text=watermark_text,
+            fetch_media(video_url.strip(), src_vid, audio_only=False)
+        else:
+            dur = max(10.0, probe_sec(mp3_path))
+            subprocess.run(
+                ["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=0x1e293b:s=720x1280:d={dur:.2f}:r=24", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(src_vid)],
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=True,
             )
 
-            cmd = [
-                "ffmpeg",
-                "-y",
-                "-i",
-                str(input_mp4),
-                "-i",
-                str(mp3_file),
-                "-vf",
-                vf,
-                "-c:v",
-                "libx264",
-                "-preset",
-                "ultrafast",
-                "-crf",
-                "26",
-                "-c:a",
-                "aac",
-                "-map",
-                "0:v:0",
-                "-map",
-                "1:a:0",
-                "-shortest",
-                str(mp4_out),
-            ]
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
-            if proc.returncode != 0 or not mp4_out.exists():
-                raise RuntimeError(f"FFmpeg failed: {proc.stderr[-350:]}")
+        vf_list = []
+        if srt_text.strip():
+            srt_path.write_text(srt_text.strip(), encoding="utf-8")
+            esc = str(srt_path).replace(":", "\\:").replace("'", "\\'")
+            vf_list.append(f"subtitles='{esc}':force_style='FontName=DejaVu Sans,FontSize=18,PrimaryColour=&H0047E0FF'")
 
-            video_url_out = f"{base}/files/{mp4_out.name}"
+        vf = ",".join(vf_list) if vf_list else "null"
+        cmd = [
+            "ffmpeg", "-y",
+            "-i", str(src_vid),
+            "-i", str(mp3_path),
+            "-vf", vf,
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "26",
+            "-c:a", "aac",
+            "-map", "0:v:0", "-map", "1:a:0",
+            "-shortest", str(out_vid),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
+        if res.returncode != 0 or not out_vid.exists():
+            raise RuntimeError(f"FFmpeg failed: {res.stderr[-300:]}")
 
-        return {
-            "job_id": job_id,
-            "audio_url": audio_url,
-            "video_url": video_url_out,
-        }
+        return {"job_id": jid, "audio_url": audio_url, "video_url": f"{base}/files/{out_vid.name}"}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
 
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/download-media")
+async def download_media(
+    request: Request,
+    video_url: str = Form(...),
+    mode: str = Form("video"),
+):
+    jid = str(uuid.uuid4())[:8]
+    ext = "mp3" if mode == "audio" else "mp4"
+    out_file = OUT_DIR / f"{jid}_dl.{ext}"
+    try:
+        fetch_media(video_url.strip(), out_file, audio_only=(mode == "audio"))
+        base = str(request.base_url).rstrip("/")
+        return {"file_url": f"{base}/files/{out_file.name}"}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
