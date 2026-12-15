@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crazy Recap — Developed by Tarbin</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --teal: #0f766e;
+      --ok: #15803d;
+      --err: #b91c1c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 56px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .logo-box {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 9px;
+    }
+    .app-name { font-size: 17px; font-weight: 800; color: var(--text); }
+    .dev-credit { font-size: 11px; font-weight: 700; color: var(--muted); }
+
+    .btn-icon {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 40;
+    }
+    .backdrop.show { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: -290px;
+      width: 280px;
+      max-width: 85vw;
+      height: 100%;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      z-index: 50;
+      padding: 18px 14px;
+      transition: left 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .drawer.open { left: 0; }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .nav-item.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .container { max-width: 740px; margin: 16px auto; padding: 0 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-title { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 10px 0 5px;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    textarea { min-height: 120px; resize: vertical; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+
+    .check-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .btn {
+      padding: 11px 15px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-main { background: var(--primary); color: #fff; flex: 1; }
+    .btn-main:hover { background: var(--primary-dark); }
+    .btn-teal { background: var(--teal); color: #fff; flex: 1; }
+    .btn-sec {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .progress-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .ok-text { color: var(--ok); font-size: 13px; font-weight: 700; margin-top: 8px; }
+    .err-text { color: var(--err); font-size: 13px; font-weight: 700; margin-top: 8px; }
+
+    audio, video { width: 100%; margin-top: 10px; border-radius: 10px; }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-wrap">
+      <button class="btn-icon" onclick="openDrawer(true)">☰</button>
+      <div>
+        <div class="app-name">Crazy Recap</div>
+        <div class="dev-credit">Developed by Tarbin</div>
+      </div>
+    </div>
+    <button class="btn-icon" onclick="goTab('tabSettings')">⚙️ Settings</button>
+  </header>
+
+  <div id="backdrop" class="backdrop" onclick="openDrawer(false)"></div>
+  <aside id="drawer" class="drawer">
+    <div style="font-weight:800; font-size:15px;">Crazy Recap</div>
+    <button class="nav-item active" data-tab="tabStudio" onclick="pickNav(this, 'tabStudio')">🎬 Auto Recap Studio</button>
+    <button class="nav-item" data-tab="tabSettings" onclick="pickNav(this, 'tabSettings')">🔑 API & Backend Setup</button>
+    <div style="margin-top:auto; font-size:12px; color:var(--muted); font-weight:600;">
+      Developed by Tarbin<br />
+      GitHub + Vercel + Free Stack
+    </div>
+  </aside>
+
+  <div class="container">
+    <div id="tabStudio" class="tab-pane active">
+      <div class="card">
+        <div class="card-title">1. Video Link / Video Upload & Source Input</div>
+
+        <label for="videoUrl">Video Link (Direct MP4 / Supported URL)</label>
+        <input type="text" id="videoUrl" placeholder="https://example.com/video.mp4" />
+
+        <label for="videoFile">Video File Upload (MP4 / MKV / MOV)</label>
+        <input type="file" id="videoFile" accept="video/*" />
+
+        <label for="sourceText">Source Text / SRT / Notes (ဗီဒီယိုထဲက အသံကို အလိုအလျောက် စာသားထုတ်ရန် ဗလတ်ထားလည်း ရပါတယ်)</label>
+        <textarea id="sourceText" placeholder="ဇာတ်လမ်းအကျဉ်း သို့မဟုတ် စာတန်းထိုး (SRT / English / Chinese) ထည့်နိုင်ပါတယ်..."></textarea>
+
+        <div class="grid-2">
+          <div>
+            <label for="voiceSelect">မြန်မာ TTS အသံ</label>
+            <select id="voiceSelect">
+              <option value="my-MM-ThihaNeural">Thiha (အမျိုးသားသံ)</option>
+              <option value="my-MM-NilarNeural">Nilar (အမျိုးသမီးသံ)</option>
+            </select>
+          </div>
+          <div>
+            <label for="rateSelect">စကားပြော အမြန်နှုန်း</label>
+            <select id="rateSelect">
+              <option value="+0%">Normal (+0%)</option>
+              <option value="+10%">Fast (+10%)</option>
+              <option value="+20%">Faster (+20%)</option>
+              <option value="-10%">Slow (-10%)</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Video Filter Options (FFmpeg)</label>
+        <div class="grid-3">
+          <label class="check-chip"><input type="checkbox" id="optMirror" /> Mirror (Flip)</label>
+          <label class="check-chip"><input type="checkbox" id="optBlurBottom" /> Bottom Blur</label>
+          <label class="check-chip"><input type="checkbox" id="optWatermark" checked /> Watermark</label>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-main" onclick="runFullAuto()">⚡ Full Auto Run</button>
+          <button class="btn btn-teal" onclick="runVoiceAndVideoOnly()">🎙️ Voice + Video Merge</button>
+        </div>
+
+        <div class="progress-box">
+          <div class="progress-meta">
+            <span id="statusLabel">အဆင်သင့် ဖြစ်ပါပြီ</span>
+            <span id="timerLabel">00:00</span>
+          </div>
+          <div class="bar-bg">
+            <div id="barFill" class="bar-fill"></div>
+          </div>
+          <div id="statusMsg"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">2. Burmese Recap Script</div>
+        <textarea id="scriptBox" placeholder="ထွက်လာမယ့် မြန်မာ Recap Script..."></textarea>
+        <div class="actions">
+          <button class="btn btn-sec" onclick="copyText('scriptBox')">📋 Copy Script</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">3. Preview & Download</div>
+        <label>Generated Voiceover (MP3)</label>
+        <audio id="audioOut" controls></audio>
+
+        <label>Merged Output Video (MP4)</label>
+        <video id="videoOut" controls></video>
+
+        <div class="actions">
+          <a id="downloadBtn" class="btn btn-sec" style="text-decoration:none; display:none;" download="crazy_recap_developed_by_tarbin.mp4">⬇️ Download MP4</a>
+        </div>
+      </div>
+    </div>
+
+    <div id="tabSettings" class="tab-pane">
+      <div class="card">
+        <div class="card-title">🔑 API & Backend Configuration</div>
+
+        <label for="groqKey">Groq API Key (Free Tier)</label>
+        <input type="password" id="groqKey" placeholder="gsk_..." />
+
+        <label for="llmModel">Groq LLM Model</label>
+        <input type="text" id="llmModel" value="llama-3.3-70b-versatile" />
+
+        <label for="whisperModel">Groq Audio Transcription Model</label>
+        <input type="text" id="whisperModel" value="whisper-large-v3-turbo" />
+
+        <label for="backendUrl">Backend URL (Render / Backend Service URL)</label>
+        <input type="text" id="backendUrl" placeholder="https://your-service.onrender.com" />
+
+        <label for="watermarkText">Watermark Text</label>
+        <input type="text" id="watermarkText" value="Crazy Recap • Developed by Tarbin" />
+
+        <div class="actions">
+          <button class="btn btn-main" onclick="saveConfig()">💾 Save Settings</button>
+          <button class="btn btn-sec" onclick="goTab('tabStudio')">⬅️ Studio သို့</button>
+        </div>
+        <div id="cfgMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Crazy Recap — Developed by Tarbin</footer>
+
+  <script>
+    let timerId = null;
+    let sec = 0;
+
+    function openDrawer(show) {
+      document.getElementById("drawer").classList.toggle("open", show);
+      document.getElementById("backdrop").classList.toggle("show", show);
+    }
+
+    function pickNav(btn, tabId) {
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      goTab(tabId);
+      openDrawer(false);
+    }
+
+    function goTab(tabId) {
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+    }
+
+    function startTimer() {
+      stopTimer();
+      sec = 0;
+      renderTimer();
+      timerId = setInterval(() => {
+        sec++;
+        renderTimer();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerId) clearInterval(timerId);
+    }
+
+    function renderTimer() {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      document.getElementById("timerLabel").textContent = `${m}:${s}`;
+    }
+
+    function setProgress(pct, text) {
+      document.getElementById("barFill").style.width = `${pct}%`;
+      document.getElementById("statusLabel").textContent = text;
+    }
+
+    function setMsg(msg, isError = false) {
+      const el = document.getElementById("statusMsg");
+      el.className = isError ? "err-text" : "ok-text";
+      el.textContent = msg;
+    }
+
+    function loadConfig() {
+      document.getElementById("groqKey").value = localStorage.getItem("cr_groq_key") || "";
+      document.getElementById("llmModel").value = localStorage.getItem("cr_llm_model") || "llama-3.3-70b-versatile";
+      document.getElementById("whisperModel").value = localStorage.getItem("cr_whisper_model") || "whisper-large-v3-turbo";
+      document.getElementById("backendUrl").value = localStorage.getItem("cr_backend_url") || "";
+      document.getElementById("watermarkText").value = localStorage.getItem("cr_wm_text") || "Crazy Recap • Developed by Tarbin";
+    }
+
+    function saveConfig() {
+      localStorage.setItem("cr_groq_key", document.getElementById("groqKey").value.trim());
+      localStorage.setItem("cr_llm_model", document.getElementById("llmModel").value.trim() || "llama-3.3-70b-versatile");
+      localStorage.setItem("cr_whisper_model", document.getElementById("whisperModel").value.trim() || "whisper-large-v3-turbo");
+      localStorage.setItem("cr_backend_url", document.getElementById("backendUrl").value.trim().replace(/\/+$/, ""));
+      localStorage.setItem("cr_wm_text", document.getElementById("watermarkText").value.trim() || "Crazy Recap • Developed by Tarbin");
+
+      const el = document.getElementById("cfgMsg");
+      el.className = "ok-text";
+      el.textContent = "Settings ကို သိမ်းဆည်းပြီးပါပြီ။";
+    }
+
+    async function transcribeWithGroq(fileObj) {
+      const key = localStorage.getItem("cr_groq_key");
+      const whisperModel = localStorage.getItem("cr_whisper_model") || "whisper-large-v3-turbo";
+      if (!key) throw new Error("Settings ထဲမှာ Groq API Key အရင်ထည့်ပါ။");
+
+      const fd = new FormData();
+      fd.append("file", fileObj);
+      fd.append("model", whisperModel);
+
+      const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${key}` },
+        body: fd
+      });
+      if (!res.ok) {
+        throw new Error(`Whisper Error (${res.status}): ${await res.text()}`);
+      }
+      const data = await res.json();
+      return data.text || "";
+    }
+
+    async function writeBurmeseRecapScript(rawText) {
+      const key = localStorage.getItem("cr_groq_key");
+      const llmModel = localStorage.getItem("cr_llm_model") || "llama-3.3-70b-versatile";
+      if (!key) throw new Error("Settings ထဲမှာ Groq API Key အရင်ထည့်ပါ။");
+
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${key}`
+        },
+        body: JSON.stringify({
+          model: llmModel,
+          temperature: 0.7,
+          messages: [
+            {
+              role: "system",
+              content: "You are a Burmese video recap scriptwriter. Convert the source text or transcript into clear, engaging spoken Burmese narration for TTS. Do not use markdown asterisks, hashtags, or emojis."
+            },
+            { role: "user", content: rawText }
+          ]
+        })
+      });
+      if (!res.ok) {
+        throw new Error(`LLM Error (${res.status}): ${await res.text()}`);
+      }
+      const data = await res.json();
+      return (data.choices?.[0]?.message?.content || "").trim();
+    }
+
+    async function sendToBackend(scriptText) {
+      const backend = localStorage.getItem("cr_backend_url");
+      if (!backend) throw new Error("Settings ထဲမှာ Backend URL အရင်ထည့်ပါ။");
+
+      const fd = new FormData();
+      fd.append("text", scriptText);
+      fd.append("voice", document.getElementById("voiceSelect").value);
+      fd.append("rate", document.getElementById("rateSelect").value);
+      fd.append("mirror", document.getElementById("optMirror").checked ? "true" : "false");
+      fd.append("blur_bottom", document.getElementById("optBlurBottom").checked ? "true" : "false");
+      fd.append("watermark", document.getElementById("optWatermark").checked ? "true" : "false");
+      fd.append("watermark_text", localStorage.getItem("cr_wm_text") || "Crazy Recap • Developed by Tarbin");
+
+      const vUrl = document.getElementById("videoUrl").value.trim();
+      const vFile = document.getElementById("videoFile").files[0];
+      if (vUrl) fd.append("video_url", vUrl);
+      if (vFile) fd.append("video_file", vFile);
+
+      const res = await fetch(`${backend}/process`, {
+        method: "POST",
+        body: fd
+      });
+      if (!res.ok) {
+        throw new Error(`Backend Error (${res.status}): ${await res.text()}`);
+      }
+      return await res.json();
+    }
+
+    async function runFullAuto() {
+      setMsg("");
+      startTimer();
+      try {
+        let textInput = document.getElementById("sourceText").value.trim();
+        const vFile = document.getElementById("videoFile").files[0];
+        const vUrl = document.getElementById("videoUrl").value.trim();
+
+        if (!textInput && !vFile && !vUrl) {
+          throw new Error("Video File, Video Link သို့မဟုတ် Source Text တစ်ခုခု ထည့်ပါ။");
+        }
+
+        if (!textInput && vFile) {
+          setProgress(25, "Video/Audio မှ စာသားထုတ်နေသည်...");
+          textInput = await transcribeWithGroq(vFile);
+          document.getElementById("sourceText").value = textInput;
+        }
+
+        if (!textInput) {
+          textInput = "ဤဗီဒီယို၏ အဓိက အကြောင်းအရာကို စိတ်ဝင်စားဖွယ် တင်ဆက်ပေးသွားပါမည်။";
+        }
+
+        setProgress(55, "Groq LLM ဖြင့် မြန်မာ Recap Script ရေးနေသည်...");
+        const script = await writeBurmeseRecapScript(textInput);
+        document.getElementById("scriptBox").value = script;
+
+        setProgress(85, "Edge-TTS အသံထုတ်ခြင်းနှင့် FFmpeg Video Merge လုပ်နေသည်...");
+        const out = await sendToBackend(script);
+        showOutputs(out);
+
+        setProgress(100, "ပြီးစီးပါပြီ!");
+        setMsg("Full Auto Pipeline အောင်မြင်စွာ ပြီးမြောက်ပါပြီ။");
+      } catch (err) {
+        setProgress(0, "Error ဖြစ်ပွားခဲ့သည်");
+        setMsg(err.message, true);
+      } finally {
+        stopTimer();
+      }
+    }
+
+    async function runVoiceAndVideoOnly() {
+      setMsg("");
+      startTimer();
+      try {
+        const script = document.getElementById("scriptBox").value.trim() || document.getElementById("sourceText").value.trim();
+        if (!script) throw new Error("အသံထုတ်ရန် Script စာသား ထည့်ပါ။");
+
+        setProgress(70, "Edge-TTS & FFmpeg လုပ်ဆောင်နေသည်...");
+        const out = await sendToBackend(script);
+        showOutputs(out);
+
+        setProgress(100, "ပြီးစီးပါပြီ!");
+        setMsg("Voiceover & Video Merge ပြီးပါပြီ။");
+      } catch (err) {
+        setProgress(0, "Error ဖြစ်ပွားခဲ့သည်");
+        setMsg(err.message, true);
+      } finally {
+        stopTimer();
+      }
+    }
+
+    function showOutputs(out) {
+      if (out.audio_url) {
+        document.getElementById("audioOut").src = out.audio_url;
+      }
+      if (out.video_url) {
+        document.getElementById("videoOut").src = out.video_url;
+        const dl = document.getElementById("downloadBtn");
+        dl.href = out.video_url;
+        dl.style.display = "inline-block";
+      }
+    }
+
+    function copyText(id) {
+      const val = document.getElementById(id).value;
+      if (!val) return;
+      navigator.clipboard.writeText(val);
+      setMsg("Copy ကူးပြီးပါပြီ။");
+    }
+
+    loadConfig();
+  </script>
+</body>
+</html>
